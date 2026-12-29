@@ -1,140 +1,120 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TutorConnect connects adult learners and university students with private tutors.">
   <title>TutorConnect | AVERIQ Technologies</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      color: #14213d;
-    }
-    header {
-      background: #101b35;
-      color: white;
-      padding: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .logo { font-size: 22px; font-weight: bold; }
-    .logo span { color: #d6ad55; }
-    .hero {
-      background: #101b35;
-      color: white;
-      text-align: center;
-      padding: 65px 20px;
-    }
-    .hero h1 { font-size: 34px; }
-    .hero span { color: #e2bb68; }
-    .hero p { line-height: 1.6; }
-    .search {
-      max-width: 550px;
-      margin: 25px auto 0;
-    }
-    input, button {
-      padding: 14px;
-      border-radius: 7px;
-      border: 1px solid #ddd;
-      font-size: 15px;
-    }
-    input { width: 100%; }
-    button {
-      background: #d6ad55;
-      color: #101b35;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .search button { margin-top: 10px; width: 100%; }
-    main { padding: 30px 18px; }
-    .tutors {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      background: white;
-      padding: 22px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #0000000c;
-    }
-    .card h3 { margin-bottom: 5px; }
-    .price { color: #a07823; font-weight: bold; }
-    footer {
-      background: #101b35;
-      color: white;
-      text-align: center;
-      padding: 25px;
-      margin-top: 30px;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TutorConnect home">
+      <span class="brand-mark">T</span>
+      <span><strong>TutorConnect</strong><small>BY AVERIQ TECHNOLOGIES</small></span>
+    </a>
+    <nav>
+      <a href="#find">Find a tutor</a>
+      <a href="#how">How it works</a>
+      <button class="btn btn-outline" id="roleButton">Tutor sign-up</button>
+    </nav>
+  </header>
 
-<header>
-  <div class="logo">Tutor<span>Connect</span></div>
-  <div>AVERIQ Technologies</div>
-</header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">LEARN WITH CONFIDENCE</span>
+        <h1>Find the right tutor.<br><em>Move forward.</em></h1>
+        <p>Connect with independent tutors for university subjects, professional skills and personal development — online or in person.</p>
+        <a class="btn btn-gold" href="#find">Explore tutors <span aria-hidden="true">→</span></a>
+        <div class="trust-line"><span>●</span> Tutor profiles are reviewed before verification is displayed.</div>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-top"><span class="live-dot"></span> YOUR LEARNING, YOUR WAY</div>
+        <div class="panel-icon">✦</div>
+        <h2>Expertise within reach.</h2>
+        <p>Discover tutors by subject, format, location and hourly rate.</p>
+        <div class="mini-stats"><div><b>1:1</b><small>Personal lessons</small></div><div><b>2 ways</b><small>Online or in person</small></div></div>
+      </div>
+    </section>
 
-<section class="hero">
-  <h1>Find the right <span>tutor.</span></h1>
-  <p>Find expertise. Learn independently. Move forward.</p>
-  <p>Connect with tutors and make learning work for you.</p>
+    <section class="search-section" id="find">
+      <div class="section-heading">
+        <div><span class="eyebrow">DISCOVER YOUR NEXT TUTOR</span><h2>Find a tutor</h2></div>
+        <p>Explore the sample tutor profiles below.</p>
+      </div>
+      <div class="filters">
+        <label>Subject
+          <select id="subjectFilter">
+            <option value="">All subjects</option>
+            <option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+            <option>Programming</option><option>English</option><option>Data Analysis</option>
+          </select>
+        </label>
+        <label>Lesson format
+          <select id="formatFilter"><option value="">Any format</option><option>Online</option><option>In person</option><option>Both</option></select>
+        </label>
+        <label>Maximum hourly rate
+          <select id="priceFilter"><option value="999999">Any price</option><option value="3000">₦3,000</option><option value="5000">₦5,000</option><option value="7000">₦7,000</option></select>
+        </label>
+        <label class="search-label">Search
+          <input id="searchInput" type="search" placeholder="Tutor name or location">
+        </label>
+      </div>
+      <div class="results-meta"><span id="resultCount">3 tutors</span><span class="demo-note">Sample data — not real tutor listings</span></div>
+      <div class="tutor-grid" id="tutorGrid"></div>
+    </section>
 
-  <div class="search">
-    <input id="subject" placeholder="Search a subject, e.g. Physics">
-    <button onclick="searchTutors()">Find a tutor</button>
-  </div>
-</section>
+    <section class="how-section" id="how">
+      <span class="eyebrow">SIMPLE BY DESIGN</span><h2>How TutorConnect works</h2>
+      <div class="steps">
+        <article><span>01</span><h3>Discover</h3><p>Search tutors by subject, lesson format, location and price.</p></article>
+        <article><span>02</span><h3>Choose</h3><p>Review each tutor’s experience, teaching approach and profile.</p></article>
+        <article><span>03</span><h3>Arrange a lesson</h3><p>Send a booking request and agree on the lesson details.</p></article>
+      </div>
+    </section>
 
-<main>
-  <h2>Explore tutors</h2>
-  <p>Discover tutors for your learning journey.</p>
+    <section class="tutor-cta">
+      <div><span class="eyebrow">FOR TUTORS</span><h2>Share what you know.</h2><p>Build a professional profile and connect with adult learners.</p></div>
+      <button class="btn btn-gold" id="openTutorForm">Create a tutor profile</button>
+    </section>
+  </main>
 
-  <div class="tutors" id="tutorList">
-    <div class="card">
-      <h3>Sample Tutor One</h3>
-      <p>Mathematics</p>
-      <p class="price">₦3,000 / hour</p>
-      <button onclick="alert('Demo profile: real booking will be added later.')">View profile</button>
-    </div>
+  <footer><strong>TutorConnect</strong><span>© 2026 AVERIQ Technologies · MVP prototype</span></footer>
 
-    <div class="card">
-      <h3>Sample Tutor Two</h3>
-      <p>Physics</p>
-      <p class="price">₦2,500 / hour</p>
-      <button onclick="alert('Demo profile: real booking will be added later.')">View profile</button>
-    </div>
+  <dialog id="bookingDialog">
+    <form method="dialog" class="dialog-form" id="bookingForm">
+      <button class="close" aria-label="Close">×</button>
+      <span class="eyebrow">BOOKING REQUEST</span><h2 id="bookingTitle">Request a lesson</h2>
+      <p class="muted" id="bookingTutor"></p>
+      <label>Your name<input name="studentName" required placeholder="Full name"></label>
+      <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
+      <label>Preferred lesson format<select name="format" required><option value="">Choose format</option><option>Online</option><option>In person</option></select></label>
+      <label>Preferred date<input name="date" type="date" required></label>
+      <label>What would you like help with?<textarea name="message" rows="3" placeholder="Briefly describe your learning goal"></textarea></label>
+      <button class="btn btn-gold full" type="submit">Send demo request</button>
+      <small class="muted">Prototype only. This does not contact a real tutor or create a paid booking.</small>
+    </form>
+  </dialog>
 
-    <div class="card">
-      <h3>Sample Tutor Three</h3>
-      <p>Programming</p>
-      <p class="price">₦4,000 / hour</p>
-      <button onclick="alert('Demo profile: real booking will be added later.')">View profile</button>
-    </div>
-  </div>
-</main>
-
-<footer>
-  <p>© 2026 TutorConnect</p>
-  <p>Powered by AVERIQ Technologies</p>
-</footer>
-
-<script>
-function searchTutors() {
-  const term = document.getElementById("subject").value.toLowerCase();
-  const cards = document.querySelectorAll(".card");
-  cards.forEach(card => {
-    card.style.display =
-      card.innerText.toLowerCase().includes(term) ? "block" : "none";
-  });
-}
-</script>
-
+  <dialog id="tutorDialog">
+    <form method="dialog" class="dialog-form" id="tutorForm">
+      <button class="close" aria-label="Close">×</button>
+      <span class="eyebrow">TUTOR REGISTRATION</span><h2>Create your tutor profile</h2>
+      <label>Full name<input name="name" required placeholder="Your full name"></label>
+      <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
+      <label>Subject taught<input name="subject" required placeholder="e.g. Mathematics"></label>
+      <label>Hourly rate (₦)<input name="rate" type="number" min="500" required placeholder="4000"></label>
+      <label>Lesson format<select name="format" required><option value="">Choose format</option><option>Online</option><option>In person</option><option>Both</option></select></label>
+      <label>Location (for in-person lessons)<input name="location" placeholder="City or area"></label>
+      <label>Experience and qualifications<textarea name="bio" rows="3" required placeholder="Summarise your experience and qualifications"></textarea></label>
+      <button class="btn btn-gold full" type="submit">Save demo profile</button>
+      <small class="muted">Prototype only. Submitted profiles are stored in this browser and are not verified or published.</small>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 </body>
 </html>
