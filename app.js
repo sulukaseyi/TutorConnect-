@@ -238,4 +238,27 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
   }
 });
 
+async function initializeTutorProfile() {
+  const client = window.supabaseClient;
+  if (!client) return;
+
+  const { data: { session }, error } = await client.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+    return;
+  }
+
+  if (session?.user) {
+    try {
+      await window.completePendingTutorProfile(session.user);
+      console.log("Tutor profile checked successfully.");
+    } catch (error) {
+      console.error("Tutor profile completion error:", error);
+      toast(error.message || "Could not complete tutor profile.");
+    }
+  }
+}
+
 render();
+initializeTutorProfile();
