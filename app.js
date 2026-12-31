@@ -240,3 +240,4 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
 
 render();
 alert("TutorConnect JavaScript is running");
+alert("JavaScript file loaded");
