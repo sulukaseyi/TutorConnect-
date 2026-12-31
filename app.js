@@ -9,6 +9,7 @@ const subject = document.querySelector("#subjectFilter");
 const format = document.querySelector("#formatFilter");
 const price = document.querySelector("#priceFilter");
 const search = document.querySelector("#searchInput");
+
 let selectedTutor = null;
 
 function money(n) {
@@ -17,13 +18,17 @@ function money(n) {
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
 function render() {
   const q = search.value.trim().toLowerCase();
+
   const list = tutors.filter(t =>
     (!subject.value || t.subject === subject.value) &&
     (!format.value || t.format === format.value || t.format === "Both") &&
@@ -46,8 +51,10 @@ function render() {
           ? '<span class="verified">✓ Verified</span>'
           : '<span class="verified" style="background:#fff5df;color:#956b1e">Review pending</span>'}
       </div>
+
       <div class="subject">${escapeHTML(t.subject)}</div>
       <p class="bio">${escapeHTML(t.bio)}</p>
+
       <div class="card-bottom">
         <div class="rate">${money(t.rate)} <small>/ hour</small></div>
         <button class="btn btn-gold" data-book="${Number(t.id)}">View & book</button>
@@ -69,11 +76,15 @@ function toast(message) {
 
 function openBooking(id) {
   selectedTutor = tutors.find(t => t.id === id);
+
   if (!selectedTutor) return;
+
   document.querySelector("#bookingTitle").textContent =
     `Request ${selectedTutor.subject} lessons`;
+
   document.querySelector("#bookingTutor").textContent =
     `${selectedTutor.name} · ${money(selectedTutor.rate)} per hour`;
+
   document.querySelector("#bookingDialog").showModal();
 }
 
@@ -83,8 +94,11 @@ function openBooking(id) {
 
 document.querySelector("#bookingForm").addEventListener("submit", event => {
   event.preventDefault();
+
   document.querySelector("#bookingDialog").close();
+
   toast("Demo request recorded locally. No tutor was contacted.");
+
   event.target.reset();
 });
 
@@ -97,14 +111,16 @@ document.querySelector("#roleButton").addEventListener("click", showTutorForm);
 
 /*
   Save a signed-in tutor's profile to Supabase.
-  This function is also used after email confirmation and login.
 */
 async function saveTutorProfile(user, details) {
   const client = window.supabaseClient;
-  if (!client || !user) throw new Error("Supabase account session was not found.");
+
+  if (!client || !user) {
+    throw new Error("Supabase account session was not found.");
+  }
 
   const { error: profileError } = await client
-    .from("profiles")
+    .from("Profile")
     .upsert({
       id: user.id,
       full_name: details.name,
@@ -114,15 +130,8 @@ async function saveTutorProfile(user, details) {
 
   if (profileError) throw profileError;
 
-  const { data: existing, error: lookupError } = await client
-    .from("tutor_details")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (lookupError) throw lookupError;
-
   const tutorDetails = {
+    tutor_details: user.id,
     user_id: user.id,
     qualification: details.bio,
     subjects: details.subject,
@@ -132,28 +141,19 @@ async function saveTutorProfile(user, details) {
     location: details.location || "Not supplied"
   };
 
-  let saveResult;
-  if (existing) {
-    saveResult = await client
-      .from("tutor_details")
-      .update(tutorDetails)
-      .eq("user_id", user.id);
-  } else {
-    saveResult = await client
-      .from("tutor_details")
-      .insert({ id: crypto.randomUUID(), ...tutorDetails });
-  }
+  const { error: tutorError } = await client
+    .from("tutor_details")
+    .upsert(tutorDetails, { onConflict: "tutor_details" });
 
-  if (saveResult.error) throw saveResult.error;
+  if (tutorError) throw tutorError;
 }
 
 /*
-  The form data is saved in Supabase Auth user metadata at sign-up.
-  If email confirmation is required, the next login step can finish
-  writing the profile tables using this function.
+  Complete pending tutor profile after login.
 */
 window.completePendingTutorProfile = async function (user) {
   const metadata = user?.user_metadata || {};
+
   if (metadata.role !== "tutor" || !metadata.tutor_profile) return;
 
   await saveTutorProfile(user, metadata.tutor_profile);
@@ -161,13 +161,18 @@ window.completePendingTutorProfile = async function (user) {
   const { error } = await window.supabaseClient.auth.updateUser({
     data: { tutor_profile: null }
   });
+
   if (error) throw error;
 };
 
+/*
+  Tutor registration.
+*/
 document.querySelector("#tutorForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const client = window.supabaseClient;
+
   if (!client) {
     toast("Supabase connection is not ready. Please refresh the page.");
     return;
@@ -194,10 +199,12 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
     const { data, error } = await client.auth.signUp({
       email: details.email.trim(),
       password: details.password,
+
       options: {
         data: {
           full_name: details.name.trim(),
           role: "tutor",
+
           tutor_profile: {
             name: details.name.trim(),
             subject: details.subject.trim(),
@@ -211,7 +218,10 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
     });
 
     if (error) throw error;
-    if (!data.user) throw new Error("Supabase did not return a user account.");
+
+    if (!data.user) {
+      throw new Error("Supabase did not return a user account.");
+    }
 
     if (data.session) {
       await saveTutorProfile(data.user, {
@@ -222,6 +232,7 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
         location: details.location.trim(),
         bio: details.bio.trim()
       });
+
       toast("Tutor account created and profile saved. Your profile still needs verification.");
     } else {
       toast("Account created. Check your email to confirm it. Profile details will be saved after login.");
@@ -229,36 +240,16 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
 
     document.querySelector("#tutorDialog").close();
     form.reset();
+
   } catch (error) {
     console.error("Tutor registration error:", error);
     toast(error.message || "Registration failed. Please try again.");
+
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Create tutor account";
   }
 });
 
-async function initializeTutorProfile() {
-  const client = window.supabaseClient;
-  if (!client) return;
-
-  const { data: { session }, error } = await client.auth.getSession();
-
-  if (error) {
-    console.error("Session error:", error);
-    return;
-  }
-
-  if (session?.user) {
-    try {
-      await window.completePendingTutorProfile(session.user);
-      console.log("Tutor profile checked successfully.");
-    } catch (error) {
-      console.error("Tutor profile completion error:", error);
-      toast(error.message || "Could not complete tutor profile.");
-    }
-  }
-}
-
 render();
-initializeTutorProfile();
+alert("TutorConnect JavaScript is running");
