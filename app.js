@@ -236,6 +236,6 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
     submitButton.disabled = false;
     submitButton.textContent = "Create tutor account";
   }
-};
+});
 
 render();
