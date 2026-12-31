@@ -1,4 +1,3 @@
-alert("JavaScript file loaded");
 const tutors = [
   {id:1,name:"Ada Okafor",subject:"Mathematics",location:"Lagos",format:"Both",rate:4500,experience:"6 years' experience",bio:"Supports university students with calculus, algebra and statistics. Patient, structured teaching approach.",verified:true},
   {id:2,name:"Daniel Adebayo",subject:"Physics",location:"Ibadan",format:"Online",rate:3500,experience:"4 years' experience",bio:"Helps learners build strong foundations in mechanics, electricity and university-level physics.",verified:true},
@@ -240,4 +239,3 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
 };
 
 render();
-alert("TutorConnect JavaScript is running");
