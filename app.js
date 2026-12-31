@@ -110,7 +110,7 @@ document.querySelector("#openTutorForm").addEventListener("click", showTutorForm
 document.querySelector("#roleButton").addEventListener("click", showTutorForm);
 
 /*
-  Save a signed-in tutor's profile to Supabase.
+  Save tutor profile to Supabase.
 */
 async function saveTutorProfile(user, details) {
   const client = window.supabaseClient;
@@ -164,6 +164,97 @@ window.completePendingTutorProfile = async function (user) {
 
   if (error) throw error;
 };
+
+/*
+  Display signed-in account information.
+*/
+function updateLoginButton(user) {
+  const button = document.querySelector("#loginButton");
+
+  if (!button) return;
+
+  if (user) {
+    const role = user.user_metadata?.role || "user";
+    button.textContent = `Logout (${role})`;
+    button.title = user.email || "";
+  } else {
+    button.textContent = "Login";
+    button.title = "";
+  }
+}
+
+/*
+  Login form.
+*/
+document.querySelector("#loginButton").addEventListener("click", async () => {
+  const client = window.supabaseClient;
+
+  if (!client) {
+    toast("Supabase connection is not ready.");
+    return;
+  }
+
+  const { data } = await client.auth.getSession();
+
+  if (data.session) {
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      toast(error.message);
+      return;
+    }
+
+    updateLoginButton(null);
+    toast("You have logged out successfully.");
+    return;
+  }
+
+  document.querySelector("#loginDialog").showModal();
+});
+
+document.querySelector("#closeLogin").addEventListener("click", () => {
+  document.querySelector("#loginDialog").close();
+});
+
+document.querySelector("#loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const client = window.supabaseClient;
+  const form = event.target;
+  const details = Object.fromEntries(new FormData(form));
+  const button = form.querySelector('button[type="submit"]');
+
+  button.disabled = true;
+  button.textContent = "Logging in...";
+
+  try {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: details.email.trim(),
+      password: details.password
+    });
+
+    if (error) throw error;
+
+    await window.completePendingTutorProfile(data.user);
+
+    const role = data.user.user_metadata?.role || "user";
+
+    updateLoginButton(data.user);
+
+    document.querySelector("#loginDialog").close();
+    form.reset();
+
+    toast(`Welcome back! You are logged in as ${role}.`);
+
+  } catch (error) {
+    console.error("Login error:", error);
+    toast(error.message || "Login failed. Please check your details.");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Login";
+  }
+});
 
 /*
   Tutor registration.
@@ -233,9 +324,11 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
         bio: details.bio.trim()
       });
 
+      updateLoginButton(data.user);
+
       toast("Tutor account created and profile saved. Your profile still needs verification.");
     } else {
-      toast("Account created. Check your email to confirm it. Profile details will be saved after login.");
+      toast("Account created. Check your email to confirm it.");
     }
 
     document.querySelector("#tutorDialog").close();
@@ -251,5 +344,30 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
   }
 });
 
+/*
+  Restore existing login session.
+*/
+async function initializeAuth() {
+  const client = window.supabaseClient;
+
+  if (!client) {
+    toast("Supabase connection is not ready.");
+    return;
+  }
+
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+    return;
+  }
+
+  updateLoginButton(data.session?.user || null);
+
+  client.auth.onAuthStateChange((event, session) => {
+    updateLoginButton(session?.user || null);
+  });
+}
+
 render();
-alert("TutorConnect JavaScript is running");
+initializeAuth();
