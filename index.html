@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -11,11 +12,16 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="TutorConnect home">
       <span class="brand-mark">T</span>
-      <span><strong>TutorConnect</strong><small>BY AVERIQ TECHNOLOGIES</small></span>
+      <span>
+        <strong>TutorConnect</strong>
+        <small>BY AVERIQ TECHNOLOGIES</small>
+      </span>
     </a>
+
     <nav>
       <a href="#find">Find a tutor</a>
       <a href="#how">How it works</a>
+      <button class="btn btn-outline" id="loginButton" type="button">Login</button>
       <button class="btn btn-outline" id="roleButton" onclick="document.getElementById('tutorDialog').showModal()">Tutor sign-up</button>
     </nav>
   </header>
@@ -29,93 +35,225 @@
         <a class="btn btn-gold" href="#find">Explore tutors <span aria-hidden="true">→</span></a>
         <div class="trust-line"><span>●</span> Tutor profiles are reviewed before verification is displayed.</div>
       </div>
+
       <div class="hero-panel">
         <div class="panel-top"><span class="live-dot"></span> YOUR LEARNING, YOUR WAY</div>
         <div class="panel-icon">✦</div>
         <h2>Expertise within reach.</h2>
         <p>Discover tutors by subject, format, location and hourly rate.</p>
-        <div class="mini-stats"><div><b>1:1</b><small>Personal lessons</small></div><div><b>2 ways</b><small>Online or in person</small></div></div>
+        <div class="mini-stats">
+          <div><b>1:1</b><small>Personal lessons</small></div>
+          <div><b>2 ways</b><small>Online or in person</small></div>
+        </div>
       </div>
     </section>
 
     <section class="search-section" id="find">
       <div class="section-heading">
-        <div><span class="eyebrow">DISCOVER YOUR NEXT TUTOR</span><h2>Find a tutor</h2></div>
+        <div>
+          <span class="eyebrow">DISCOVER YOUR NEXT TUTOR</span>
+          <h2>Find a tutor</h2>
+        </div>
         <p>Explore the sample tutor profiles below.</p>
       </div>
+
       <div class="filters">
         <label>Subject
           <select id="subjectFilter">
             <option value="">All subjects</option>
-            <option>Mathematics</option><option>Physics</option><option>Chemistry</option>
-            <option>Programming</option><option>English</option><option>Data Analysis</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Chemistry</option>
+            <option>Programming</option>
+            <option>English</option>
+            <option>Data Analysis</option>
           </select>
         </label>
+
         <label>Lesson format
-          <select id="formatFilter"><option value="">Any format</option><option>Online</option><option>In person</option><option>Both</option></select>
+          <select id="formatFilter">
+            <option value="">Any format</option>
+            <option>Online</option>
+            <option>In person</option>
+            <option>Both</option>
+          </select>
         </label>
+
         <label>Maximum hourly rate
-          <select id="priceFilter"><option value="999999">Any price</option><option value="3000">₦3,000</option><option value="5000">₦5,000</option><option value="7000">₦7,000</option></select>
+          <select id="priceFilter">
+            <option value="999999">Any price</option>
+            <option value="3000">₦3,000</option>
+            <option value="5000">₦5,000</option>
+            <option value="7000">₦7,000</option>
+          </select>
         </label>
+
         <label class="search-label">Search
           <input id="searchInput" type="search" placeholder="Tutor name or location">
         </label>
       </div>
-      <div class="results-meta"><span id="resultCount">3 tutors</span><span class="demo-note">Sample data — not real tutor listings</span></div>
+
+      <div class="results-meta">
+        <span id="resultCount">3 tutors</span>
+        <span class="demo-note">Sample data — not real tutor listings</span>
+      </div>
+
       <div class="tutor-grid" id="tutorGrid"></div>
     </section>
 
     <section class="how-section" id="how">
-      <span class="eyebrow">SIMPLE BY DESIGN</span><h2>How TutorConnect works</h2>
+      <span class="eyebrow">SIMPLE BY DESIGN</span>
+      <h2>How TutorConnect works</h2>
+
       <div class="steps">
-        <article><span>01</span><h3>Discover</h3><p>Search tutors by subject, lesson format, location and price.</p></article>
-        <article><span>02</span><h3>Choose</h3><p>Review each tutor’s experience, teaching approach and profile.</p></article>
-        <article><span>03</span><h3>Arrange a lesson</h3><p>Send a booking request and agree on the lesson details.</p></article>
+        <article>
+          <span>01</span>
+          <h3>Discover</h3>
+          <p>Search tutors by subject, lesson format, location and price.</p>
+        </article>
+
+        <article>
+          <span>02</span>
+          <h3>Choose</h3>
+          <p>Review each tutor’s experience, teaching approach and profile.</p>
+        </article>
+
+        <article>
+          <span>03</span>
+          <h3>Arrange a lesson</h3>
+          <p>Send a booking request and agree on the lesson details.</p>
+        </article>
       </div>
     </section>
 
     <section class="tutor-cta">
-      <div><span class="eyebrow">FOR TUTORS</span><h2>Share what you know.</h2><p>Build a professional profile and connect with adult learners.</p></div>
-<button class="btn btn-gold" id="openTutorForm" onclick="document.getElementById('tutorDialog').showModal()">Create a tutor profile</button>
+      <div>
+        <span class="eyebrow">FOR TUTORS</span>
+        <h2>Share what you know.</h2>
+        <p>Build a professional profile and connect with adult learners.</p>
+      </div>
+
+      <button class="btn btn-gold" id="openTutorForm" onclick="document.getElementById('tutorDialog').showModal()">Create a tutor profile</button>
     </section>
   </main>
 
-  <footer><strong>TutorConnect</strong><span>© 2026 AVERIQ Technologies · MVP prototype</span></footer>
+  <footer>
+    <strong>TutorConnect</strong>
+    <span>© 2026 AVERIQ Technologies · MVP prototype</span>
+  </footer>
 
+  <!-- BOOKING DIALOG -->
   <dialog id="bookingDialog">
     <form method="dialog" class="dialog-form" id="bookingForm">
       <button class="close" aria-label="Close">×</button>
-      <span class="eyebrow">BOOKING REQUEST</span><h2 id="bookingTitle">Request a lesson</h2>
+      <span class="eyebrow">BOOKING REQUEST</span>
+      <h2 id="bookingTitle">Request a lesson</h2>
       <p class="muted" id="bookingTutor"></p>
-      <label>Your name<input name="studentName" required placeholder="Full name"></label>
-      <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
-      <label>Preferred lesson format<select name="format" required><option value="">Choose format</option><option>Online</option><option>In person</option></select></label>
-      <label>Preferred date<input name="date" type="date" required></label>
-      <label>What would you like help with?<textarea name="message" rows="3" placeholder="Briefly describe your learning goal"></textarea></label>
-      <button class="btn btn-gold full" type="submit">Create tutor account</button>
+
+      <label>Your name
+        <input name="studentName" required placeholder="Full name">
+      </label>
+
+      <label>Email address
+        <input name="email" type="email" required placeholder="you@example.com">
+      </label>
+
+      <label>Preferred lesson format
+        <select name="format" required>
+          <option value="">Choose format</option>
+          <option>Online</option>
+          <option>In person</option>
+        </select>
+      </label>
+
+      <label>Preferred date
+        <input name="date" type="date" required>
+      </label>
+
+      <label>What would you like help with?
+        <textarea name="message" rows="3" placeholder="Briefly describe your learning goal"></textarea>
+      </label>
+
+      <button class="btn btn-gold full" type="submit">Send booking request</button>
       <small class="muted">Prototype only. This does not contact a real tutor or create a paid booking.</small>
     </form>
   </dialog>
 
+  <!-- LOGIN DIALOG -->
+  <dialog id="loginDialog">
+    <form class="dialog-form" id="loginForm">
+      <button class="close" type="button" id="closeLogin" aria-label="Close">×</button>
+
+      <span class="eyebrow">WELCOME BACK</span>
+      <h2>Login to TutorConnect</h2>
+      <p class="muted">Access your TutorConnect account.</p>
+
+      <label>Email address
+        <input name="email" type="email" required placeholder="you@example.com">
+      </label>
+
+      <label>Password
+        <input name="password" type="password" required placeholder="Enter your password">
+      </label>
+
+      <button class="btn btn-gold full" type="submit">Login</button>
+    </form>
+  </dialog>
+
+  <!-- TUTOR REGISTRATION DIALOG -->
   <dialog id="tutorDialog">
     <form class="dialog-form" id="tutorForm">
       <button class="close" type="button" aria-label="Close" onclick="document.getElementById('tutorDialog').close()">×</button>
-      <span class="eyebrow">TUTOR REGISTRATION</span><h2>Create your tutor profile</h2>
-      <label>Full name<input name="name" required placeholder="Your full name"></label>
-      <label>Email address<input name="email" type="email" required placeholder="you@example.com"></label>
-      <label>Password<input name="password" type="password" minlength="8" required placeholder="At least 8 characters"></label>
-      <label>Subject taught<input name="subject" required placeholder="e.g. Mathematics"></label>
-      <label>Hourly rate (₦)<input name="rate" type="number" min="500" required placeholder="4000"></label>
-      <label>Lesson format<select name="format" required><option value="">Choose format</option><option>Online</option><option>In person</option><option>Both</option></select></label>
-      <label>Location (for in-person lessons)<input name="location" placeholder="City or area"></label>
-      <label>Experience and qualifications<textarea name="bio" rows="3" required placeholder="Summarise your experience and qualifications"></textarea></label>
+
+      <span class="eyebrow">TUTOR REGISTRATION</span>
+      <h2>Create your tutor profile</h2>
+
+      <label>Full name
+        <input name="name" required placeholder="Your full name">
+      </label>
+
+      <label>Email address
+        <input name="email" type="email" required placeholder="you@example.com">
+      </label>
+
+      <label>Password
+        <input name="password" type="password" minlength="8" required placeholder="At least 8 characters">
+      </label>
+
+      <label>Subject taught
+        <input name="subject" required placeholder="e.g. Mathematics">
+      </label>
+
+      <label>Hourly rate (₦)
+        <input name="rate" type="number" min="500" required placeholder="4000">
+      </label>
+
+      <label>Lesson format
+        <select name="format" required>
+          <option value="">Choose format</option>
+          <option>Online</option>
+          <option>In person</option>
+          <option>Both</option>
+        </select>
+      </label>
+
+      <label>Location (for in-person lessons)
+        <input name="location" placeholder="City or area">
+      </label>
+
+      <label>Experience and qualifications
+        <textarea name="bio" rows="3" required placeholder="Summarise your experience and qualifications"></textarea>
+      </label>
+
       <button class="btn btn-gold full" type="submit">Create tutor account</button>
-      <small class="muted">Prototype only. Submitted profiles are stored in this browser and are not verified or published.</small>
+      <small class="muted">Tutor profiles are subject to review before verification.</small>
     </form>
   </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="app.js?v=8"></script>
+  <script src="config.js"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
