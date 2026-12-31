@@ -1,7 +1,38 @@
+
 const tutors = [
-  {id:1,name:"Ada Okafor",subject:"Mathematics",location:"Lagos",format:"Both",rate:4500,experience:"6 years' experience",bio:"Supports university students with calculus, algebra and statistics. Patient, structured teaching approach.",verified:true},
-  {id:2,name:"Daniel Adebayo",subject:"Physics",location:"Ibadan",format:"Online",rate:3500,experience:"4 years' experience",bio:"Helps learners build strong foundations in mechanics, electricity and university-level physics.",verified:true},
-  {id:3,name:"Mariam Yusuf",subject:"Programming",location:"Abuja",format:"Both",rate:6000,experience:"5 years' experience",bio:"Teaches Python and web development through practical, beginner-friendly projects.",verified:false}
+  {
+    id: 1,
+    name: "Ada Okafor",
+    subject: "Mathematics",
+    location: "Lagos",
+    format: "Both",
+    rate: 4500,
+    experience: "6 years' experience",
+    bio: "Supports university students with calculus, algebra and statistics. Patient, structured teaching approach.",
+    verified: true
+  },
+  {
+    id: 2,
+    name: "Daniel Adebayo",
+    subject: "Physics",
+    location: "Ibadan",
+    format: "Online",
+    rate: 3500,
+    experience: "4 years' experience",
+    bio: "Helps learners build strong foundations in mechanics, electricity and university-level physics.",
+    verified: true
+  },
+  {
+    id: 3,
+    name: "Mariam Yusuf",
+    subject: "Programming",
+    location: "Abuja",
+    format: "Both",
+    rate: 6000,
+    experience: "5 years' experience",
+    bio: "Teaches Python and web development through practical, beginner-friendly projects.",
+    verified: false
+  }
 ];
 
 const grid = document.querySelector("#tutorGrid");
@@ -151,7 +182,7 @@ async function saveTutorProfile(user, details) {
 /*
   Complete pending tutor profile after login.
 */
-window.completePendingTutorProfile = async function (user) {
+window.completePendingTutorProfile = async function(user) {
   const metadata = user?.user_metadata || {};
 
   if (metadata.role !== "tutor" || !metadata.tutor_profile) return;
@@ -166,25 +197,122 @@ window.completePendingTutorProfile = async function (user) {
 };
 
 /*
+  Tutor and student dashboards.
+*/
+async function renderAccountDashboard(user) {
+  let dashboard = document.querySelector("#accountDashboard");
+
+  if (!user) {
+    dashboard?.remove();
+
+    document.querySelector("#roleButton").hidden = false;
+    document.querySelector("#openTutorForm").hidden = false;
+
+    return;
+  }
+
+  if (!dashboard) {
+    dashboard = document.createElement("section");
+    dashboard.id = "accountDashboard";
+    dashboard.className = "search-section";
+
+    document.querySelector("main").prepend(dashboard);
+  }
+
+  document.querySelector("#roleButton").hidden = true;
+  document.querySelector("#openTutorForm").hidden = true;
+
+  const role = user.user_metadata?.role || "student";
+  const name = user.user_metadata?.full_name || user.email;
+
+  if (role === "tutor") {
+    dashboard.innerHTML = `
+      <span class="eyebrow">TUTOR ACCOUNT</span>
+      <h2>Welcome, ${escapeHTML(name)}</h2>
+      <p>Your tutor dashboard</p>
+
+      <div class="tutor-card">
+        <h3>Your tutor profile</h3>
+        <p>Loading your profile...</p>
+      </div>
+    `;
+
+    const { data, error } = await window.supabaseClient
+      .from("tutor_details")
+      .select("subjects, hourly_rate, lesson_format, location, bio")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Dashboard profile error:", error);
+
+      dashboard.querySelector(".tutor-card").innerHTML = `
+        <h3>Profile unavailable</h3>
+        <p>Your profile could not be loaded. Please check your account permissions.</p>
+      `;
+
+      return;
+    }
+
+    if (!data) {
+      dashboard.querySelector(".tutor-card").innerHTML = `
+        <h3>Profile not completed</h3>
+        <p>Your tutor profile has not been completed yet.</p>
+      `;
+
+      return;
+    }
+
+    dashboard.querySelector(".tutor-card").innerHTML = `
+      <h3>Your tutor profile</h3>
+      <p><strong>Subject:</strong> ${escapeHTML(data.subjects)}</p>
+      <p><strong>Hourly rate:</strong> ${money(data.hourly_rate)}</p>
+      <p><strong>Lesson format:</strong> ${escapeHTML(data.lesson_format)}</p>
+      <p><strong>Location:</strong> ${escapeHTML(data.location)}</p>
+      <p><strong>Experience:</strong> ${escapeHTML(data.bio)}</p>
+      <p class="muted">Profile verification is handled separately.</p>
+    `;
+
+  } else {
+    dashboard.innerHTML = `
+      <span class="eyebrow">STUDENT ACCOUNT</span>
+      <h2>Welcome, ${escapeHTML(name)}</h2>
+      <p>Your student dashboard</p>
+
+      <div class="tutor-card">
+        <h3>Start learning</h3>
+        <p>Explore tutors and find someone who can help you achieve your learning goals.</p>
+        <a class="btn btn-gold" href="#find">Explore tutors</a>
+      </div>
+    `;
+  }
+}
+
+/*
   Display signed-in account information.
 */
 function updateLoginButton(user) {
   const button = document.querySelector("#loginButton");
 
-  if (!button) return;
-
-  if (user) {
-    const role = user.user_metadata?.role || "user";
-    button.textContent = `Logout (${role})`;
-    button.title = user.email || "";
-  } else {
-    button.textContent = "Login";
-    button.title = "";
+  if (button) {
+    if (user) {
+      const role = user.user_metadata?.role || "user";
+      button.textContent = `Logout (${role})`;
+      button.title = user.email || "";
+    } else {
+      button.textContent = "Login";
+      button.title = "";
+    }
   }
+
+  renderAccountDashboard(user).catch(error => {
+    console.error("Dashboard error:", error);
+    toast("Dashboard could not be loaded. Please refresh.");
+  });
 }
 
 /*
-  Login form.
+  Login and logout.
 */
 document.querySelector("#loginButton").addEventListener("click", async () => {
   const client = window.supabaseClient;
@@ -194,18 +322,24 @@ document.querySelector("#loginButton").addEventListener("click", async () => {
     return;
   }
 
-  const { data } = await client.auth.getSession();
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
 
   if (data.session) {
-    const { error } = await client.auth.signOut();
+    const { error: logoutError } = await client.auth.signOut();
 
-    if (error) {
-      toast(error.message);
+    if (logoutError) {
+      toast(logoutError.message);
       return;
     }
 
     updateLoginButton(null);
     toast("You have logged out successfully.");
+
     return;
   }
 
@@ -216,6 +350,9 @@ document.querySelector("#closeLogin").addEventListener("click", () => {
   document.querySelector("#loginDialog").close();
 });
 
+/*
+  Login form submission.
+*/
 document.querySelector("#loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -326,7 +463,7 @@ document.querySelector("#tutorForm").addEventListener("submit", async event => {
 
       updateLoginButton(data.user);
 
-      toast("Tutor account created and profile saved. Your profile still needs verification.");
+      toast("Tutor account created. Your profile still needs verification.");
     } else {
       toast("Account created. Check your email to confirm it.");
     }
